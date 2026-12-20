@@ -10,7 +10,7 @@ COPY . .
 RUN dotnet restore "SSCafe.UserManagement/SSCafe.UserManagement.csproj"
 
 # Publish UserManagement
-RUN dotnet publish "SSCafe.UserManagement.csproj" \
+RUN dotnet publish "SSCafe.UserManagement/SSCafe.UserManagement.csproj" \
     -c Release \
     -o /app/publish \
     /p:UseAppHost=false
