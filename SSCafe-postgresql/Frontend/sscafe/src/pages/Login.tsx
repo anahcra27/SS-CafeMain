@@ -14,7 +14,15 @@ interface LoginProps {
   onLogin: (user: LoginUser) => void;
 }
 
-const API_URL = "https://localhost:5000/gatewayuser/Auth/login";
+// OLD LOCAL API URL (kept for reference)
+// const API_URL = "https://localhost:5000/gatewayuser/Auth/login";
+
+// NEW RENDER API URL
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  "https://ss-cafemainapi.onrender.com";
+
+const API_URL = `${API_BASE_URL}/gatewayuser/Auth/login`;
 
 const Login: React.FC<LoginProps> = ({
   isOpen,
@@ -61,8 +69,8 @@ const Login: React.FC<LoginProps> = ({
       if (!response.ok) {
         throw new Error(
           result.message ||
-          result.Message ||
-          "Invalid email or password"
+            result.Message ||
+            "Invalid email or password"
         );
       }
 

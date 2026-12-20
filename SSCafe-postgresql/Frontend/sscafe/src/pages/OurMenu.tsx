@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import  { useEffect, useState } from "react";
 import type { FC, FormEvent, ChangeEvent } from "react";
 import { Plus, Pencil, Trash2, X } from "lucide-react";
 import "./OurMenu.css";
@@ -19,8 +19,17 @@ interface MenuForm {
   ImagePath: string;
 }
 
-const MENU_ITEM_API =
-  "https://localhost:5000/gatewaymenu/Menu";
+
+// OLD LOCAL API URL (kept for reference)
+// const MENU_ITEM_API =
+//   "https://localhost:5000/gatewaymenu/Menu";
+
+// NEW RENDER API URL
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  "https://ss-cafemainapi.onrender.com";
+
+const MENU_ITEM_API = `${API_BASE_URL}/gatewaymenu/Menu`;
 
 // Automatically load images from src/assets
 const imageFiles = import.meta.glob(

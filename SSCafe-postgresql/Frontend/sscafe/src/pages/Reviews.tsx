@@ -32,8 +32,15 @@ interface ReviewForm {
 // API URL
 // ================================
 
-const API_URL = "https://localhost:5000/gatewaymenu/Review";
+// OLD LOCAL API URL
+// const API_URL = "https://localhost:5000/gatewaymenu/Review";
 
+// NEW RENDER API URL
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  "https://ss-cafemainapi.onrender.com";
+
+const API_URL = `${API_BASE_URL}/gatewaymenu/Review`;
 // ================================
 // LOAD ALL ASSET IMAGES GLOBALLY
 // ================================

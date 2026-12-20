@@ -3,7 +3,15 @@ import { useEffect, useState, type ChangeEvent } from "react";
 import { Plus, Pencil, Trash2, X } from "lucide-react";
 import "./HeroBanner.css";
 
-const API_URL = "https://localhost:5000/gatewaymenu/HeroBanner";
+// OLD LOCAL API URL (kept for reference)
+// const API_URL = "https://localhost:5000/gatewaymenu/HeroBanner";
+
+// NEW RENDER API URL
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  "https://ss-cafemainapi.onrender.com";
+
+const API_URL = `${API_BASE_URL}/gatewaymenu/HeroBanner`;
 
 // Automatically load all images from src/assets and its subfolders
 const assetFiles = import.meta.glob(
@@ -395,7 +403,6 @@ function HeroBanner() {
 
   return (
     <section className="hero" id="home">
-
       {/* Background Image */}
       <div
         className="hero-background"
@@ -430,7 +437,6 @@ function HeroBanner() {
       )}
 
       <div className="hero-container">
-
         {/* Left Content */}
         <div className="hero-content">
           <h1>{heroData.title}</h1>
@@ -469,11 +475,9 @@ function HeroBanner() {
             ))}
           </div>
         </div>
-
       </div>
 
       {showModal && isAdmin && renderModal()}
-
     </section>
   );
 }

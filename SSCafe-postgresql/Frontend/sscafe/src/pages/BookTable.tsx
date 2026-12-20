@@ -2,7 +2,15 @@
 import { useState, type FormEvent, type ChangeEvent } from "react";
 import "./BookTable.css";
 
-const BOOKING_API = "https://localhost:5000/gatewaymenu/BookATable";
+// OLD LOCAL API URL (kept for reference)
+// const BOOKING_API = "https://localhost:5000/gatewaymenu/BookATable";
+
+// NEW RENDER API URL
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  "https://ss-cafemainapi.onrender.com";
+
+const BOOKING_API = `${API_BASE_URL}/gatewaymenu/BookATable`;
 
 interface BookingFormData {
   name: string;
@@ -81,9 +89,9 @@ function BookTable() {
       if (!response.ok) {
         throw new Error(
           result?.message ||
-          result?.title ||
-          JSON.stringify(result) ||
-          "Unable to submit your booking."
+            result?.title ||
+            JSON.stringify(result) ||
+            "Unable to submit your booking."
         );
       }
 
