@@ -12,7 +12,7 @@ using SSCafe.MenuManagement.Application.Services;
 using SSCafe.MenuManagement.Infrastructure.Data;
 using SSCafe.MenuManagement.Infrastructure.Repositories;
 
-using SSCafe.UserManagement.Middleware;
+using SSCafe.MenuManagement.Middleware;
 using System.Text;
 
 

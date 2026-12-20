@@ -1,6 +1,6 @@
 ﻿using System.Net;
 
-namespace SSCafe.UserManagement.Middleware
+namespace SSCafe.MenuManagement.Middleware
 {
     public class GlobalExceptionHandlingMiddleware
     {
