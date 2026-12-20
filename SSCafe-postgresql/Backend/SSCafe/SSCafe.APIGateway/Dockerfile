@@ -13,7 +13,7 @@ RUN dotnet restore "SSCafe.APIGateway/SSCafe.APIGateway.csproj"
 # Publish API Gateway
 WORKDIR /src/SSCafe.APIGateway
 
-RUN dotnet publish "SSCafe.APIGateway.csproj" \
+RUN dotnet publish "SSCafe.APIGateway/SSCafe.APIGateway.csproj" \
     -c Release \
     -o /app/publish \
     /p:UseAppHost=false
