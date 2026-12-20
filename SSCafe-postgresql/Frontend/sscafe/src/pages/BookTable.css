@@ -1,0 +1,564 @@
+
+/* =====================================
+   BOOKING SECTION
+===================================== */
+
+.booking-section {
+  width: 100%;
+  min-height: 490px;
+
+  padding: 35px 20px 25px;
+
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  background-color: #e9e5dd;
+
+  /* Subtle textured background */
+  background-image:
+    radial-gradient(
+      ellipse at 20% 20%,
+      rgba(255, 255, 255, 0.45),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 80% 70%,
+      rgba(170, 157, 139, 0.15),
+      transparent 45%
+    ),
+    repeating-linear-gradient(
+      135deg,
+      rgba(100, 90, 75, 0.025) 0px,
+      transparent 1px,
+      transparent 5px
+    );
+
+  background-size: cover;
+  background-position: center;
+
+  font-family: 'Poppins', sans-serif;
+
+  overflow: hidden;
+}
+
+/* =====================================
+   BOOKING HEADING
+===================================== */
+
+.booking-heading {
+  position: relative;
+
+  width: 100%;
+  height: 65px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  margin-bottom: 15px;
+}
+
+/* OUTLINED BOOKING TEXT */
+
+.booking-outline {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  transform: translate(-50%, -50%);
+
+  margin: 0;
+
+  font-size: 65px;
+  font-weight: 700;
+
+  line-height: 1;
+
+  color: transparent;
+
+  -webkit-text-stroke: 1px #a9a398;
+
+  white-space: nowrap;
+
+  z-index: 1;
+}
+
+/* RESERVE A TABLE TEXT */
+
+.booking-title {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  transform: translate(-50%, -50%);
+
+  width: max-content;
+
+  margin: 0;
+
+  color: var(--main-color, #443);
+
+  font-size: 23px;
+  font-weight: 700;
+
+  line-height: 1.2;
+
+  text-align: center;
+
+  white-space: nowrap;
+
+  z-index: 2;
+}
+
+/* =====================================
+   BOOKING FORM
+===================================== */
+
+.booking-form {
+  width: 100%;
+  max-width: 450px;
+
+  box-sizing: border-box;
+
+  padding: 28px 22px;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 11px;
+
+  background: rgba(255, 255, 255, 0.12);
+
+  border: 1px solid #443f30;
+
+  border-radius:
+    3% 2% 5% 2% /
+    3% 4% 3% 5%;
+
+  position: relative;
+}
+
+/* =====================================
+   INPUT FIELDS
+===================================== */
+
+.booking-form input {
+  width: 100%;
+  height: 35px;
+
+  padding: 8px 10px;
+
+  box-sizing: border-box;
+
+  background: transparent;
+
+  border: 1px solid #443f30;
+
+  border-radius: 4px;
+
+  outline: none;
+
+  color: #443f30;
+
+  font-family: 'Poppins', sans-serif;
+
+  font-size: 12px;
+
+  transition: border-color 0.3s ease;
+}
+
+.booking-form input::placeholder,
+.booking-form textarea::placeholder {
+  color: #777168;
+  opacity: 1;
+}
+
+.booking-form input:focus,
+.booking-form textarea:focus {
+  border-color: #a17b48;
+}
+
+/* =====================================
+   MESSAGE TEXTAREA
+===================================== */
+
+.booking-form textarea {
+  width: 100%;
+  height: 112px;
+
+  padding: 9px 10px;
+
+  box-sizing: border-box;
+
+  resize: none;
+
+  background: transparent;
+
+  border: 1px solid #443f30;
+
+  border-radius: 4px;
+
+  outline: none;
+
+  color: #443f30;
+
+  font-family: 'Poppins', sans-serif;
+
+  font-size: 12px;
+
+  transition: border-color 0.3s ease;
+}
+
+.booking-form textarea:focus {
+  border-color: #a17b48;
+}
+
+/* =====================================
+   SEND MESSAGE BUTTON
+===================================== */
+
+.booking-btn {
+  width: fit-content;
+
+  padding: 8px 12px;
+
+  margin-top: 5px;
+
+  background: transparent;
+
+  border: 1px solid #443f30;
+
+  border-radius: 3px;
+
+  color: #443f30;
+
+  font-family: 'Poppins', sans-serif;
+
+  font-size: 12px;
+
+  cursor: pointer;
+
+  transition: all 0.3s ease;
+}
+
+.booking-btn:hover {
+  background: var(--main-color, #443);
+  color: #fff;
+
+  border-color: var(--main-color, #443);
+}
+
+/* =====================================
+   TABLET RESPONSIVE
+===================================== */
+
+@media (max-width: 991px) {
+
+  .booking-section {
+    min-height: 470px;
+    padding: 35px 20px;
+  }
+
+  .booking-outline {
+    font-size: 58px;
+  }
+
+  .booking-title {
+    font-size: 21px;
+  }
+
+  .booking-form {
+    max-width: 440px;
+  }
+
+}
+
+/* =====================================
+   MOBILE RESPONSIVE
+===================================== */
+
+@media (max-width: 600px) {
+
+  .booking-section {
+    min-height: 450px;
+    padding: 35px 18px;
+  }
+
+  .booking-heading {
+    height: 60px;
+    margin-bottom: 15px;
+  }
+
+  .booking-outline {
+    font-size: 45px;
+  }
+
+  .booking-title {
+    font-size: 17px;
+  }
+
+  .booking-form {
+    max-width: 100%;
+    padding: 22px 17px;
+    gap: 10px;
+  }
+
+  .booking-form input {
+    height: 38px;
+  }
+
+  .booking-form textarea {
+    height: 105px;
+  }
+
+}
+
+/* =====================================
+   SMALL MOBILE
+===================================== */
+
+@media (max-width: 400px) {
+
+  .booking-outline {
+    font-size: 39px;
+  }
+
+  .booking-title {
+    font-size: 15px;
+  }
+
+  .booking-form {
+    padding: 20px 14px;
+  }
+
+}
+
+/* =====================================
+   REDUCED MOTION
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .booking-form input,
+  .booking-form textarea,
+  .booking-btn {
+    transition: none;
+  }
+
+}
+
+
+
+/* =====================================
+   BOOKING BUTTON LOADING
+===================================== */
+
+.booking-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =====================================
+   BOOKING RESPONSE DIALOG
+===================================== */
+
+.booking-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 15px;
+
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.booking-dialog {
+  width: 100%;
+  max-width: 380px;
+
+  padding: 30px 25px;
+
+  background: #ffffff;
+
+  border: 1px solid #e5e0d8;
+  border-radius: 8px;
+
+  text-align: center;
+
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+
+  animation: bookingDialogShow 0.3s ease;
+}
+
+.booking-dialog h3 {
+  margin: 0 0 12px;
+
+  color: #443;
+
+  font-family: 'Poppins', sans-serif;
+
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.booking-dialog p {
+  margin-bottom: 22px;
+
+  color: #777168;
+
+  font-family: 'Poppins', sans-serif;
+
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.booking-dialog-btn {
+  min-width: 90px;
+
+  padding: 9px 25px;
+
+  border: 1px solid #443;
+  border-radius: 4px;
+
+  background: #443;
+
+  color: #ffffff;
+
+  font-family: 'Poppins', sans-serif;
+
+  font-size: 13px;
+
+  cursor: pointer;
+
+  transition: 0.3s ease;
+}
+
+.booking-dialog-btn:hover {
+  background: #ffffff;
+  color: #443;
+}
+
+/* =====================================
+   DIALOG ANIMATION
+===================================== */
+
+@keyframes bookingDialogShow {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =====================================
+   REDUCED MOTION
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .booking-dialog {
+    animation: none;
+  }
+
+  .booking-dialog-btn {
+    transition: none;
+  }
+}
+
+
+
+.booking-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.booking-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+}
+
+.booking-dialog {
+  width: 100%;
+  max-width: 380px;
+  padding: 30px 25px;
+  background: #fff;
+  border: 1px solid #e5e0d8;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  animation: bookingDialogShow 0.3s ease;
+}
+
+.booking-dialog h3 {
+  margin: 0 0 12px;
+  color: #443;
+  font-family: "Poppins", sans-serif;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.booking-dialog p {
+  margin-bottom: 22px;
+  color: #777168;
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.booking-dialog-btn {
+  min-width: 90px;
+  padding: 9px 25px;
+  border: 1px solid #443;
+  border-radius: 4px;
+  background: #443;
+  color: #fff;
+  font-family: "Poppins", sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.booking-dialog-btn:hover {
+  background: #fff;
+  color: #443;
+}
+
+@keyframes bookingDialogShow {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booking-dialog {
+    animation: none;
+  }
+
+  .booking-dialog-btn {
+    transition: none;
+  }
+}

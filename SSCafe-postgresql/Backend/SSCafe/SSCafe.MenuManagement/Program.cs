@@ -1,0 +1,87 @@
+
+using Amazon;
+using Amazon.Runtime;
+using Amazon.S3;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Rewrite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Serilog;
+using SSCafe.MenuManagement.Application.Interfaces;
+using SSCafe.MenuManagement.Application.Services;
+using SSCafe.MenuManagement.Infrastructure.Data;
+using SSCafe.MenuManagement.Infrastructure.Repositories;
+
+using SSCafe.UserManagement.Middleware;
+using System.Text;
+
+
+Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateBootstrapLogger();
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("SqlCon")));
+
+
+builder.Services.AddScoped<IMenu, MenuRepository>();
+builder.Services.AddScoped<MenuService>();
+builder.Services.AddScoped<IReview, ReviewRepository>();
+builder.Services.AddScoped<ReviewService>();
+builder.Services.AddScoped<IHeroBanner, HeroBannerRepository>();
+builder.Services.AddScoped<HeroBannerService>();
+builder.Services.AddScoped<IAbout, AboutRepository>();
+builder.Services.AddScoped<AboutService>();
+builder.Services.AddScoped<IAboutFeature, AboutFeatureRepository>();
+builder.Services.AddScoped<AboutFeatureService>();
+builder.Services.AddScoped<IBookATable, BookATableRepository>();
+builder.Services.AddScoped<BookATableService>();
+
+// Configure Serilog 
+builder.Services.AddSerilog((services, configuration) => configuration
+      .ReadFrom.Configuration(builder.Configuration)
+      .ReadFrom.Services(services)
+      .Enrich.FromLogContext()
+);
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = false,
+        ValidateAudience = false,
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes("sdgfchvjbhvjgfytrdesdxfgcvhjbgyutrdxfcgv bhjgyudtrfcghvbhj"))
+    };
+});
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
+    });
+});
+
+var app = builder.Build();
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+    app.UseSerilogRequestLogging();
+    app.UseMiddleware<GlobalExceptionHandlingMiddleware>();
+}
+
+app.UseCors("AllowAll");
+app.UseHttpsRedirection();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
+app.Run();

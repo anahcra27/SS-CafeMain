@@ -1,0 +1,260 @@
+
+/* Navbar */
+.header {
+  width: 100%;
+  height: 92px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 9%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  border-bottom: 1px solid #eeeeee;
+}
+
+/* Logo */
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #443;
+  font-size: 24px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navbar-logo svg {
+  color: #443;
+  fill: #443;
+}
+
+/* Navigation Links */
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.navbar-links a {
+  color: #443;
+  font-size: 17px;
+  font-weight: 400;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.navbar-links a:hover {
+  color: #b68d58;
+}
+
+/* Navbar Actions */
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+/* Book a Table Button */
+.navbar-btn {
+  display: inline-block;
+  padding: 11px 17px;
+  border: 2px solid #443;
+  border-radius: 95% 4% 97% 5% / 4% 94% 3% 95%;
+  color: #443;
+  background: none;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 400;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.3s linear;
+}
+
+/* Hover Animation */
+.navbar-btn:hover {
+  border-radius: 4% 95% 6% 95% / 95% 4% 92% 5%;
+  border: 2px dashed #443;
+  color: #443;
+  background: transparent;
+}
+
+/* Login and Logout */
+.navbar-login-btn,
+.navbar-logout-btn {
+  padding: 11px 22px;
+  background: #8b5e3c;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: 0.3s;
+  white-space: nowrap;
+}
+
+.navbar-login-btn:hover,
+.navbar-logout-btn:hover {
+  background: #684329;
+}
+
+.navbar-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.navbar-username {
+  color: #333;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Mobile Menu Button */
+.mobile-menu-btn {
+  display: none;
+  border: none;
+  background: transparent;
+  color: #443;
+  font-size: 30px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+/* Tablet Responsive */
+@media (max-width: 1100px) {
+  .header {
+    padding: 0 5%;
+  }
+
+  .navbar-links {
+    gap: 15px;
+  }
+
+  .navbar-links a {
+    font-size: 15px;
+  }
+
+  .navbar-actions {
+    gap: 10px;
+  }
+
+  .navbar-btn {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .navbar-login-btn,
+  .navbar-logout-btn {
+    padding: 10px 15px;
+  }
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .header {
+    height: 75px;
+    padding: 0 5%;
+    justify-content: space-between;
+  }
+
+  /* Show hamburger */
+  .mobile-menu-btn {
+    display: block;
+    width: 35px;
+    flex-shrink: 0;
+  }
+
+  /* Center Logo */
+  .navbar-logo {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 22px;
+  }
+
+  /* Mobile Navigation Dropdown */
+  .navbar-links {
+    display: none;
+    position: absolute;
+    top: 75px;
+    left: 0;
+    width: 100%;
+    background: #ffffff;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: 12px 7%;
+    border-top: 1px solid #eeeeee;
+    border-bottom: 1px solid #eeeeee;
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  .navbar-links.active {
+    display: flex;
+  }
+
+  .navbar-links a {
+    width: 100%;
+    padding: 13px 0;
+    font-size: 16px;
+    border-bottom: 1px solid #f1f1f1;
+  }
+
+  .navbar-links a:last-child {
+    border-bottom: none;
+  }
+
+  /* Mobile Actions */
+  .navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-left: auto;
+  }
+
+  /* Hide Book A Table on mobile */
+  .navbar-btn {
+    display: none;
+  }
+
+  .navbar-login-btn,
+  .navbar-logout-btn {
+    padding: 9px 13px;
+    font-size: 13px;
+  }
+
+  .navbar-user {
+    gap: 6px;
+  }
+
+  .navbar-username {
+    display: none;
+  }
+}
+
+/* Small Mobile */
+@media (max-width: 400px) {
+  .header {
+    padding: 0 4%;
+  }
+
+  .navbar-logo {
+    font-size: 20px;
+  }
+
+  .mobile-menu-btn {
+    font-size: 27px;
+  }
+
+  .navbar-login-btn,
+  .navbar-logout-btn {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+}
