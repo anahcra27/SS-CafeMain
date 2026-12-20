@@ -3,19 +3,17 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 
 WORKDIR /src
 
-# Copy all backend projects
 COPY . .
 
-# Restore UserManagement
-RUN dotnet restore "SSCafe.MenuManagement/SSCafe.MenuManagement.csproj"
+# Restore MenuManagement
+RUN dotnet restore "SSCafe-postgresql/Backend/SSCafe/SSCafe.MenuManagement/SSCafe.MenuManagement.csproj"
 
-# Publish UserManagement
-RUN dotnet publish "SSCafe.MenuManagement.csproj" \
+# Publish MenuManagement
+RUN dotnet publish "SSCafe-postgresql/Backend/SSCafe/SSCafe.MenuManagement/SSCafe.MenuManagement.csproj" \
     -c Release \
     -o /app/publish \
     /p:UseAppHost=false
 
-# Runtime
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 
 WORKDIR /app
