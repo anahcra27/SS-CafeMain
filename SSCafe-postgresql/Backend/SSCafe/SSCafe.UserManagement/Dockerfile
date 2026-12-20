@@ -6,6 +6,9 @@ WORKDIR /src
 # Copy all backend projects
 COPY . .
 
+# Debug: display project files inside Docker
+RUN pwd && ls -la /src && find /src -type f -name "*.csproj" -print
+
 # Restore UserManagement
 RUN dotnet restore "SSCafe.UserManagement/SSCafe.UserManagement.csproj"
 
