@@ -1,13 +1,21 @@
-﻿FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+﻿
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 
 WORKDIR /src
 
+# Copy all backend projects
 COPY . .
 
-RUN dotnet restore Backend/SSCafe/SSCafe.UserManagement/SSCafe.UserManagement.csproj
+# Restore UserManagement
+RUN dotnet restore "SSCafe.UserManagement/SSCafe.UserManagement.csproj"
 
-RUN dotnet publish Backend/SSCafe/SSCafe.UserManagement/SSCafe.UserManagement.csproj -c Release -o /app/publish /p:UseAppHost=false
+# Publish UserManagement
+RUN dotnet publish "SSCafe.UserManagement.csproj" \
+    -c Release \
+    -o /app/publish \
+    /p:UseAppHost=false
 
+# Runtime
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 
 WORKDIR /app
