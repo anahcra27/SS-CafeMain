@@ -1,6 +1,6 @@
-﻿
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using SSCafe.MenuManagement.Application.DTOs;
+using SSCafe.MenuManagement.Application.Interfaces;
 using SSCafe.MenuManagement.Application.Services;
 
 namespace SSCafe.MenuManagement.Controllers
@@ -10,10 +10,12 @@ namespace SSCafe.MenuManagement.Controllers
     public class AboutController : ControllerBase
     {
         private readonly AboutService _aboutService;
+        private readonly IFileStorageService _fileStorageService;
 
-        public AboutController(AboutService aboutService)
+        public AboutController(AboutService aboutService, IFileStorageService fileStorageService)
         {
             _aboutService = aboutService;
+            _fileStorageService = fileStorageService;
         }
 
         // GET: api/About
@@ -38,7 +40,7 @@ namespace SSCafe.MenuManagement.Controllers
 
         // POST: api/About
         [HttpPost]
-        public IActionResult AddAbout([FromForm] AboutDto aboutDto)
+        public async Task<IActionResult> AddAbout([FromForm] AboutDto aboutDto)
         {
             if (aboutDto == null)
                 return BadRequest("About details are required.");
@@ -46,17 +48,23 @@ namespace SSCafe.MenuManagement.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
+            if (aboutDto.Image != null && aboutDto.Image.Length > 0)
+            {
+                aboutDto.ImagePath = await _fileStorageService.UploadFileAsync(aboutDto.Image, "about");
+            }
+
             _aboutService.AddAbout(aboutDto);
 
             return Ok(new
             {
-                message = "About added successfully."
+                message = "About added successfully.",
+                imagePath = aboutDto.ImagePath
             });
         }
 
         // PUT: api/About/1
         [HttpPut("{id}")]
-        public IActionResult UpdateAbout(int id, [FromForm] AboutDto aboutDto)
+        public async Task<IActionResult> UpdateAbout(int id, [FromForm] AboutDto aboutDto)
         {
             if (aboutDto == null)
                 return BadRequest("About details are required.");
@@ -69,9 +77,20 @@ namespace SSCafe.MenuManagement.Controllers
             if (existingAbout == null)
                 return NotFound(new { message = "About not found." });
 
-            // Keep the existing image path if no new path is provided
-            if (string.IsNullOrEmpty(aboutDto.ImagePath))
+            if (aboutDto.Image != null && aboutDto.Image.Length > 0)
             {
+                // Delete old image from S3 if one existed
+                if (!string.IsNullOrEmpty(existingAbout.ImagePath))
+                {
+                    await _fileStorageService.DeleteFileAsync(existingAbout.ImagePath);
+                }
+
+                // Upload the new image to S3
+                aboutDto.ImagePath = await _fileStorageService.UploadFileAsync(aboutDto.Image, "about");
+            }
+            else
+            {
+                // Keep existing S3 URL if no new file was uploaded
                 aboutDto.ImagePath = existingAbout.ImagePath;
             }
 
@@ -79,18 +98,25 @@ namespace SSCafe.MenuManagement.Controllers
 
             return Ok(new
             {
-                message = "About updated successfully."
+                message = "About updated successfully.",
+                imagePath = aboutDto.ImagePath
             });
         }
 
         // DELETE: api/About/1
         [HttpDelete("{id}")]
-        public IActionResult DeleteAbout(int id)
+        public async Task<IActionResult> DeleteAbout(int id)
         {
             var existingAbout = _aboutService.GetAboutById(id);
 
             if (existingAbout == null)
                 return NotFound(new { message = "About not found." });
+
+            // Delete image from S3 before deleting the database record
+            if (!string.IsNullOrEmpty(existingAbout.ImagePath))
+            {
+                await _fileStorageService.DeleteFileAsync(existingAbout.ImagePath);
+            }
 
             _aboutService.DeleteAbout(id);
 
