@@ -21,23 +21,34 @@ Log.Logger = new LoggerConfiguration()
 var builder = WebApplication.CreateBuilder(args);
 
 // AWS S3 Configuration
+// AWS S3 Configuration
 var awsConfig = builder.Configuration.GetSection("AWS");
 
 var awsAccessKey = awsConfig["AccessKey"];
 var awsSecretKey = awsConfig["SecretKey"];
 var awsRegion = awsConfig["Region"];
 
-if (string.IsNullOrWhiteSpace(awsAccessKey) ||
-    string.IsNullOrWhiteSpace(awsSecretKey) ||
-    string.IsNullOrWhiteSpace(awsRegion))
+if (string.IsNullOrWhiteSpace(awsRegion))
 {
-    throw new Exception("AWS configuration is missing.");
+    throw new Exception("AWS Region is missing.");
 }
 
-var credentials = new BasicAWSCredentials(
-    awsAccessKey,
-    awsSecretKey
-);
+// Use IAM role/default credentials when available.
+// Otherwise, use environment-provided access keys.
+AWSCredentials credentials;
+
+if (!string.IsNullOrWhiteSpace(awsAccessKey) &&
+    !string.IsNullOrWhiteSpace(awsSecretKey))
+{
+    credentials = new BasicAWSCredentials(
+        awsAccessKey,
+        awsSecretKey
+    );
+}
+else
+{
+    credentials = FallbackCredentialsFactory.GetCredentials();
+}
 
 var region = RegionEndpoint.GetBySystemName(awsRegion);
 
