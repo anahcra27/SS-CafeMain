@@ -30,14 +30,7 @@ interface AboutFeature {
 
 type FormType = "about" | "feature" | null;
 
-// =====================================
-// API URL CONFIGURATION
-// =====================================
-
-// OLD LOCAL API URLS (kept for reference)
-// const ABOUT_API =
-//   "https://localhost:5000/gatewaymenu/AboutUs";
-
+// const ABOUT_API = "https://localhost:5000/gatewaymenu/About";
 // const ABOUT_FEATURE_API =
 //   "https://localhost:5000/gatewaymenu/AboutFeature";
 
@@ -72,43 +65,43 @@ const defaultFeatureForm = {
 // Example: feature-img.png
 // =====================================
 
-// const assetImages = import.meta.glob<string>(
-//   "/src/assets/**/*",
-//   {
-//     eager: true,
-//     query: "?url",
-//     import: "default",
-//   }
-// );
+const assetImages = import.meta.glob<string>(
+  "/src/assets/**/*",
+  {
+    eager: true,
+    query: "?url",
+    import: "default",
+  }
+);
 
-// function getImageUrl(fileName?: string) {
-//   if (!fileName) return "";
+function getImageUrl(fileName?: string) {
+  if (!fileName) return "";
 
-//   if (
-//     fileName.startsWith("http://") ||
-//     fileName.startsWith("https://")
-//   ) {
-//     return fileName;
-//   }
+  if (
+    fileName.startsWith("http://") ||
+    fileName.startsWith("https://")
+  ) {
+    return fileName;
+  }
 
-//   const imageName = fileName
-//     .replace(/\\/g, "/")
-//     .split("/")
-//     .pop()
-//     ?.toLowerCase();
+  const imageName = fileName
+    .replace(/\\/g, "/")
+    .split("/")
+    .pop()
+    ?.toLowerCase();
 
-//   const matchedImage = Object.entries(assetImages).find(
-//     ([path]) =>
-//       path.split("/").pop()?.toLowerCase() === imageName
-//   );
+  const matchedImage = Object.entries(assetImages).find(
+    ([path]) =>
+      path.split("/").pop()?.toLowerCase() === imageName
+  );
 
-//   if (!matchedImage) {
-//     console.error(`Image not found in src/assets: ${fileName}`);
-//     return "";
-//   }
+  if (!matchedImage) {
+    console.error(`Image not found in src/assets: ${fileName}`);
+    return "";
+  }
 
-//   return matchedImage[1];
-// }
+  return matchedImage[1];
+}
 
 // =====================================
 // API RESPONSE HELPERS
