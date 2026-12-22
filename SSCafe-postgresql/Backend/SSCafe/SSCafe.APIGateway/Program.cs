@@ -47,7 +47,10 @@ builder.Services.AddCors(options =>
     options.AddPolicy("ReactClient", policy =>
     {
         policy
-            .WithOrigins("http://localhost:5173")
+            .WithOrigins(
+                "http://localhost:5173",
+                "https://ss-cafe-main.vercel.app"
+            )
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -59,7 +62,7 @@ builder.Services.AddOcelot(builder.Configuration);
 // Build application
 var app = builder.Build();
 
-// CORS must be before Ocelot
+// CORS must execute before Ocelot
 app.UseCors("ReactClient");
 
 app.UseHttpsRedirection();
