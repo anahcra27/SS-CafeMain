@@ -20,12 +20,14 @@ namespace SSCafe.MenuManagement.Infrastructure.Services
             _s3Client = s3Client;
 
             _bucketName = configuration["AWS:BucketName"]
-                ?? throw new ArgumentNullException(
-                    "AWS:BucketName is missing"
+                ?? throw new InvalidOperationException(
+                    "AWS BucketName is missing."
                 );
 
             _region = configuration["AWS:Region"]
-                ?? "ap-southeast-2";
+                ?? throw new InvalidOperationException(
+                    "AWS Region is missing."
+                );
         }
 
         public async Task<string> UploadFileAsync(
@@ -33,13 +35,18 @@ namespace SSCafe.MenuManagement.Infrastructure.Services
             string folderName)
         {
             if (file == null || file.Length == 0)
-                throw new ArgumentException("Please select a valid file.");
+                throw new ArgumentException(
+                    "Please select a valid file."
+                );
 
             var cleanFileName = Path.GetFileName(file.FileName)
                 .Replace(" ", "_");
 
+            var safeFolderName = folderName.Trim('/')
+                .Replace("\\", "/");
+
             var fileKey =
-                $"{folderName}/{Guid.NewGuid()}_{cleanFileName}";
+                $"{safeFolderName}/{Guid.NewGuid()}_{cleanFileName}";
 
             using var stream = file.OpenReadStream();
 
@@ -55,7 +62,7 @@ namespace SSCafe.MenuManagement.Infrastructure.Services
 
             await _s3Client.PutObjectAsync(request);
 
-            return $"https://{_bucketName}.s3.{_region}.amazonaws.com/{fileKey}";
+            return $"https://{_bucketName}.s3.{_region}.amazonaws.com/{Uri.EscapeDataString(fileKey).Replace("%2F", "/")}";
         }
 
         public async Task DeleteFileAsync(string fileUrl)

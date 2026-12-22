@@ -20,7 +20,7 @@ Log.Logger = new LoggerConfiguration()
 
 var builder = WebApplication.CreateBuilder(args);
 
-// AWS S3 Configuration
+
 // AWS S3 Configuration
 var awsConfig = builder.Configuration.GetSection("AWS");
 
