@@ -1,5 +1,5 @@
 
-import  { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { FC, FormEvent, ChangeEvent } from "react";
 import { Plus, Pencil, Trash2, X } from "lucide-react";
 import "./OurMenu.css";
@@ -16,30 +16,16 @@ interface MenuForm {
   MenuTitle: string;
   Description: string;
   Price: string;
-  ImagePath: string;
 }
 
-
-// OLD LOCAL API URL (kept for reference)
-// const MENU_ITEM_API =
-//   "https://localhost:5000/gatewaymenu/Menu";
-
-// NEW RENDER API URL
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
   "https://ss-cafemainapi.onrender.com";
 
-const MENU_ITEM_API = `${API_BASE_URL}/gatewaymenu/Menu`;
+// OLD LOCAL API URL (kept for reference)
+// const MENU_ITEM_API = "https://localhost:5000/gatewaymenu/Menu";
 
-// Automatically load images from src/assets
-const imageFiles = import.meta.glob(
-  "/src/assets/*.{png,jpg,jpeg,webp,svg}",
-  {
-    eager: true,
-    query: "?url",
-    import: "default",
-  }
-) as Record<string, string>;
+const MENU_ITEM_API = `${API_BASE_URL}/gatewaymenu/Menu`;
 
 const getImageUrl = (imagePath: string): string => {
   if (!imagePath) return "/placeholder.png";
@@ -52,13 +38,7 @@ const getImageUrl = (imagePath: string): string => {
     return imagePath;
   }
 
-  const fileName = imagePath.split(/[\\/]/).pop()?.toLowerCase();
-
-  const matchedImage = Object.entries(imageFiles).find(([path]) => {
-    return path.split("/").pop()?.toLowerCase() === fileName;
-  });
-
-  return matchedImage?.[1] || "/placeholder.png";
+  return "/placeholder.png";
 };
 
 const getArray = (result: any): any[] => {
@@ -76,7 +56,6 @@ const getTokenHeaders = () => {
   const token = localStorage.getItem("token");
 
   return {
-    "Content-Type": "application/json",
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 };
@@ -85,12 +64,10 @@ const emptyForm: MenuForm = {
   MenuTitle: "",
   Description: "",
   Price: "",
-  ImagePath: "",
 };
 
 const OurMenu: FC = () => {
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
-
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -103,9 +80,15 @@ const OurMenu: FC = () => {
   const [formData, setFormData] = useState<MenuForm>(emptyForm);
   const [saving, setSaving] = useState(false);
 
+  // Actual image selected from computer
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+
+  // Image preview
+  const [previewUrl, setPreviewUrl] = useState("");
+
   const isAdmin = userRole.trim().toLowerCase() === "admin";
 
-  // Update role immediately after login or logout
+  // Update role after login/logout
   useEffect(() => {
     const updateRole = () => {
       setUserRole(localStorage.getItem("role") || "");
@@ -121,6 +104,21 @@ const OurMenu: FC = () => {
       window.removeEventListener("storage", updateRole);
     };
   }, []);
+
+  // Manage selected image preview URL
+  useEffect(() => {
+    if (!selectedImage) {
+      setPreviewUrl("");
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(selectedImage);
+    setPreviewUrl(objectUrl);
+
+    return () => {
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [selectedImage]);
 
   // Fetch menu items
   const fetchMenuItems = async () => {
@@ -196,10 +194,16 @@ const OurMenu: FC = () => {
     fetchMenuData();
   }, []);
 
+  // Reset form and image
+  const resetForm = () => {
+    setFormData(emptyForm);
+    setSelectedImage(null);
+    setEditingId(null);
+  };
+
   // Open Add popup
   const handleAdd = () => {
-    setEditingId(null);
-    setFormData(emptyForm);
+    resetForm();
     setIsModalOpen(true);
   };
 
@@ -211,15 +215,18 @@ const OurMenu: FC = () => {
       MenuTitle: item.name,
       Description: item.description,
       Price: String(item.price),
-      ImagePath: item.image.split(/[\\/]/).pop() || "",
     });
+
+    // No new image selected initially.
+    // Backend retains the existing S3 image.
+    setSelectedImage(null);
 
     setIsModalOpen(true);
   };
 
-  // Handle form input changes
+  // Handle text changes
   const handleChange = (
-    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
 
@@ -229,23 +236,51 @@ const OurMenu: FC = () => {
     }));
   };
 
-  // Add or Update menu item
+  // Handle image selection
+  const handleImageChange = (
+    e: ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0] || null;
+    setSelectedImage(file);
+  };
+
+  // Add or Update Menu Item
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!isAdmin) return;
 
+    if (!formData.MenuTitle.trim() || !formData.Description.trim()) {
+      alert("Please enter the menu title and description.");
+      return;
+    }
+
+    if (formData.Price === "" || Number(formData.Price) < 0) {
+      alert("Please enter a valid price.");
+      return;
+    }
+
+    // New menu item requires an image
+    if (editingId === null && !selectedImage) {
+      alert("Please select a menu image.");
+      return;
+    }
+
     try {
       setSaving(true);
 
-      const payload = {
-        MenuTitle: formData.MenuTitle,
-        Description: formData.Description,
-        Price: Number(formData.Price),
-        ImagePath: formData.ImagePath,
-      };
-
       const isEditing = editingId !== null;
+
+      const payload = new FormData();
+
+      payload.append("MenuTitle", formData.MenuTitle);
+      payload.append("Description", formData.Description);
+      payload.append("Price", String(Number(formData.Price)));
+
+      // Append image only if user selected a new image
+      if (selectedImage) {
+        payload.append("Image", selectedImage);
+      }
 
       const response = await fetch(
         isEditing
@@ -254,7 +289,7 @@ const OurMenu: FC = () => {
         {
           method: isEditing ? "PUT" : "POST",
           headers: getTokenHeaders(),
-          body: JSON.stringify(payload),
+          body: payload,
         }
       );
 
@@ -267,10 +302,10 @@ const OurMenu: FC = () => {
       }
 
       setIsModalOpen(false);
-      setEditingId(null);
-      setFormData(emptyForm);
+      resetForm();
 
       await fetchMenuData();
+
     } catch (err) {
       console.error("Menu save error:", err);
 
@@ -301,10 +336,15 @@ const OurMenu: FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error("Unable to delete menu item.");
+        const message = await response.text();
+
+        throw new Error(
+          message || "Unable to delete menu item."
+        );
       }
 
       await fetchMenuData();
+
     } catch (err) {
       console.error("Menu delete error:", err);
 
@@ -319,8 +359,7 @@ const OurMenu: FC = () => {
   // Close popup
   const closeModal = () => {
     setIsModalOpen(false);
-    setEditingId(null);
-    setFormData(emptyForm);
+    resetForm();
   };
 
   return (
@@ -495,40 +534,37 @@ const OurMenu: FC = () => {
               <div className="menu-form-group">
                 <label>Select Menu Image</label>
 
-                <select
-                  name="ImagePath"
-                  value={formData.ImagePath}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="">
-                    Select image
-                  </option>
-
-                  {Object.keys(imageFiles).map((path) => {
-                    const fileName =
-                      path.split("/").pop() || path;
-
-                    return (
-                      <option
-                        key={path}
-                        value={fileName}
-                      >
-                        {fileName}
-                      </option>
-                    );
-                  })}
-                </select>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                  required={editingId === null}
+                />
               </div>
 
-              {formData.ImagePath && (
+              {/* Show selected image preview */}
+              {previewUrl && (
                 <div className="menu-preview">
                   <img
-                    src={getImageUrl(formData.ImagePath)}
-                    alt="Menu preview"
+                    src={previewUrl}
+                    alt="Selected menu preview"
                   />
                 </div>
               )}
+
+              {/* Show existing image when editing */}
+              {!selectedImage &&
+                editingId !== null &&
+                menuItems.find((item) => item.id === editingId)?.image && (
+                  <div className="menu-preview">
+                    <img
+                      src={getImageUrl(
+                        menuItems.find((item) => item.id === editingId)?.image || ""
+                      )}
+                      alt="Current menu"
+                    />
+                  </div>
+                )}
 
               <div className="menu-form-buttons">
 
@@ -548,8 +584,8 @@ const OurMenu: FC = () => {
                   {saving
                     ? "Saving..."
                     : editingId !== null
-                    ? "Update Menu"
-                    : "Save Menu"}
+                      ? "Update Menu"
+                      : "Save Menu"}
                 </button>
 
               </div>

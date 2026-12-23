@@ -28,6 +28,7 @@ const assetMap: Record<string, string> = {};
 
 Object.entries(assetFiles).forEach(([path, url]) => {
   const relativePath = path.replace(/^\/src\/assets\//, "");
+
   assetMap[relativePath.toLowerCase()] = url;
 
   const fileName = relativePath.split("/").pop()?.toLowerCase();
@@ -37,11 +38,14 @@ Object.entries(assetFiles).forEach(([path, url]) => {
   }
 });
 
-// Resolve an image filename to its actual Vite asset URL
+// Resolve an image filename or S3 URL
 function getImageUrl(fileName: string) {
   if (!fileName) return "";
 
-  if (fileName.startsWith("http://") || fileName.startsWith("https://")) {
+  if (
+    fileName.startsWith("http://") ||
+    fileName.startsWith("https://")
+  ) {
     return fileName;
   }
 
@@ -86,10 +90,25 @@ function HeroBanner() {
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(false);
   const [formData, setFormData] = useState<HeroBannerData>(emptyForm);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // Selected image files
+  const [bgImage, setBgImage] = useState<File | null>(null);
+  const [image1, setImage1] = useState<File | null>(null);
+  const [image2, setImage2] = useState<File | null>(null);
+  const [image3, setImage3] = useState<File | null>(null);
+
   const isAdmin = userRole.trim().toLowerCase() === "admin";
+
+  // Clear selected image files
+  const clearSelectedImages = () => {
+    setBgImage(null);
+    setImage1(null);
+    setImage2(null);
+    setImage3(null);
+  };
 
   // Check login and logout
   useEffect(() => {
@@ -152,6 +171,7 @@ function HeroBanner() {
   const handleAdd = () => {
     setEditing(false);
     setFormData(emptyForm);
+    clearSelectedImages();
     setError("");
     setShowModal(true);
   };
@@ -162,11 +182,12 @@ function HeroBanner() {
 
     setEditing(true);
     setFormData({ ...heroData });
+    clearSelectedImages();
     setError("");
     setShowModal(true);
   };
 
-  // Handle input changes
+  // Handle text input changes
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
@@ -176,26 +197,19 @@ function HeroBanner() {
     });
   };
 
-  // POST / PUT Hero Banner
+  // POST / PUT Hero Banner using multipart/form-data
   const handleSave = async () => {
     if (!formData.title.trim() || !formData.description.trim()) {
       setError("Please enter the title and description.");
       return;
     }
 
-    const imageFields = [
-      formData.bgImagePath,
-      formData.imagePath1,
-      formData.imagePath2,
-      formData.imagePath3,
-    ];
-
-    const invalidImage = imageFields.find(
-      (image) => image.trim() && !getImageUrl(image)
-    );
-
-    if (invalidImage) {
-      setError(`Image "${invalidImage}" was not found in src/assets.`);
+    // New banner requires all four images
+    if (
+      !editing &&
+      (!bgImage || !image1 || !image2 || !image3)
+    ) {
+      setError("Please select all four images.");
       return;
     }
 
@@ -205,25 +219,39 @@ function HeroBanner() {
 
       const token = localStorage.getItem("token");
 
-      const payload = {
-        Id: editing ? formData.id : 0,
-        Title: formData.title,
-        Description: formData.description,
-        BgImagePath: formData.bgImagePath,
-        ImagePath1: formData.imagePath1,
-        ImagePath2: formData.imagePath2,
-        ImagePath3: formData.imagePath3,
-      };
+      const payload = new FormData();
+
+      payload.append("Id", editing ? String(formData.id) : "0");
+      payload.append("Title", formData.title);
+      payload.append("Description", formData.description);
+
+      // Append only newly selected images.
+      // If editing and no new image is selected,
+      // the backend should retain the existing S3 URL.
+      if (bgImage) {
+        payload.append("BgImage", bgImage);
+      }
+
+      if (image1) {
+        payload.append("Image1", image1);
+      }
+
+      if (image2) {
+        payload.append("Image2", image2);
+      }
+
+      if (image3) {
+        payload.append("Image3", image3);
+      }
 
       const response = await fetch(
         editing ? `${API_URL}/${formData.id}` : API_URL,
         {
           method: editing ? "PUT" : "POST",
           headers: {
-            "Content-Type": "application/json",
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
-          body: JSON.stringify(payload),
+          body: payload,
         }
       );
 
@@ -233,11 +261,17 @@ function HeroBanner() {
       }
 
       setShowModal(false);
+      clearSelectedImages();
+
       await fetchHeroBanner();
       setActiveImage(0);
     } catch (err) {
+      console.error("Save Hero Banner Error:", err);
+
       setError(
-        err instanceof Error ? err.message : "Something went wrong."
+        err instanceof Error
+          ? err.message
+          : "Something went wrong."
       );
     } finally {
       setLoading(false);
@@ -263,13 +297,18 @@ function HeroBanner() {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to delete Hero Banner");
+        const message = await response.text();
+        throw new Error(message || "Failed to delete Hero Banner");
       }
 
       setHeroData(null);
       setActiveImage(0);
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Delete failed");
+      alert(
+        err instanceof Error
+          ? err.message
+          : "Delete failed"
+      );
     }
   };
 
@@ -307,37 +346,57 @@ function HeroBanner() {
             rows={4}
           />
 
-          <label>Background Image Filename</label>
+          <label>Background Image</label>
           <input
-            name="bgImagePath"
-            value={formData.bgImagePath}
-            onChange={handleChange}
-            placeholder="Example: background.jpg"
+            type="file"
+            accept="image/*"
+            onChange={(e) =>
+              setBgImage(e.target.files?.[0] || null)
+            }
           />
 
-          <label>Coffee Image 1 Filename</label>
+          {editing && formData.bgImagePath && (
+            <p>Current image: {formData.bgImagePath.split("/").pop()}</p>
+          )}
+
+          <label>Coffee Image 1</label>
           <input
-            name="imagePath1"
-            value={formData.imagePath1}
-            onChange={handleChange}
-            placeholder="Example: coffee1.png"
+            type="file"
+            accept="image/*"
+            onChange={(e) =>
+              setImage1(e.target.files?.[0] || null)
+            }
           />
 
-          <label>Coffee Image 2 Filename</label>
+          {editing && formData.imagePath1 && (
+            <p>Current image: {formData.imagePath1.split("/").pop()}</p>
+          )}
+
+          <label>Coffee Image 2</label>
           <input
-            name="imagePath2"
-            value={formData.imagePath2}
-            onChange={handleChange}
-            placeholder="Example: coffee2.png"
+            type="file"
+            accept="image/*"
+            onChange={(e) =>
+              setImage2(e.target.files?.[0] || null)
+            }
           />
 
-          <label>Coffee Image 3 Filename</label>
+          {editing && formData.imagePath2 && (
+            <p>Current image: {formData.imagePath2.split("/").pop()}</p>
+          )}
+
+          <label>Coffee Image 3</label>
           <input
-            name="imagePath3"
-            value={formData.imagePath3}
-            onChange={handleChange}
-            placeholder="Example: coffee3.png"
+            type="file"
+            accept="image/*"
+            onChange={(e) =>
+              setImage3(e.target.files?.[0] || null)
+            }
           />
+
+          {editing && formData.imagePath3 && (
+            <p>Current image: {formData.imagePath3.split("/").pop()}</p>
+          )}
 
           {error && <p className="hero-form-error">{error}</p>}
 
@@ -356,7 +415,11 @@ function HeroBanner() {
               onClick={handleSave}
               disabled={loading}
             >
-              {loading ? "Saving..." : editing ? "Update" : "Add"}
+              {loading
+                ? "Saving..."
+                : editing
+                  ? "Update"
+                  : "Add"}
             </button>
           </div>
         </div>
@@ -451,8 +514,8 @@ function HeroBanner() {
         {/* Right Coffee Image */}
         <div className="hero-image-container">
           <img
-            src={coffeeImages[activeImage].image}
-            alt={coffeeImages[activeImage].name}
+            src={coffeeImages[activeImage]?.image}
+            alt={coffeeImages[activeImage]?.name || "Coffee"}
             className="hero-main-image"
           />
 
