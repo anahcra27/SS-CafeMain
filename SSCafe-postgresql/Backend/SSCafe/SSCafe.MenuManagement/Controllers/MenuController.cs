@@ -20,8 +20,7 @@ namespace SSCafe.MenuManagement.Controllers
         [HttpGet]
         public IActionResult GetAllMenus()
         {
-            var menus = _menuService.GetAllMenus();
-            return Ok(menus);
+            return Ok(_menuService.GetAllMenus());
         }
 
         // GET: api/Menu/1
@@ -38,7 +37,9 @@ namespace SSCafe.MenuManagement.Controllers
 
         // POST: api/Menu
         [HttpPost]
-        public IActionResult AddMenu([FromBody] MenuDto menuDto)
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> AddMenu(
+            [FromForm] MenuDto menuDto)
         {
             if (menuDto == null)
                 return BadRequest("Menu details are required.");
@@ -46,7 +47,7 @@ namespace SSCafe.MenuManagement.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            _menuService.AddMenu(menuDto);
+            await _menuService.AddMenu(menuDto);
 
             return Ok(new
             {
@@ -54,15 +55,20 @@ namespace SSCafe.MenuManagement.Controllers
             });
         }
 
-        // PUT: api/Menu
-        [HttpPut ("{id}")]
-        public IActionResult UpdateMenu(int id, [FromBody] MenuDto menuDto)
+        // PUT: api/Menu/1
+        [HttpPut("{id}")]
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> UpdateMenu(
+            int id,
+            [FromForm] MenuDto menuDto)
         {
             var existingMenu = _menuService.GetMenuById(id);
+
             if (existingMenu == null)
                 return NotFound(new { message = "Menu not found." });
 
-            _menuService.UpdateMenu(id,menuDto);
+            await _menuService.UpdateMenu(id, menuDto);
+
             return Ok(new
             {
                 message = "Menu updated successfully."
@@ -71,11 +77,11 @@ namespace SSCafe.MenuManagement.Controllers
 
         // DELETE: api/Menu/1
         [HttpDelete("{id}")]
-        public IActionResult DeleteMenu(int id)
+        public async Task<IActionResult> DeleteMenu(int id)
         {
             try
             {
-                _menuService.DeleteMenu(id);
+                await _menuService.DeleteMenu(id);
 
                 return Ok(new
                 {

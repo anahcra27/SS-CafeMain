@@ -1,18 +1,21 @@
-﻿using SSCafe.MenuManagement.Application.DTOs;
+﻿
+using SSCafe.MenuManagement.Application.DTOs;
 using SSCafe.MenuManagement.Application.Interfaces;
 using SSCafe.MenuManagement.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace SSCafe.MenuManagement.Application.Services
 {
     public class MenuService
     {
         private readonly IMenu _menu;
-        public MenuService(IMenu menu)
+        private readonly IFileStorageService _fileStorageService;
+
+        public MenuService(
+            IMenu menu,
+            IFileStorageService fileStorageService)
         {
             _menu = menu;
+            _fileStorageService = fileStorageService;
         }
 
         public IEnumerable<MenuDto> GetAllMenus()
@@ -30,10 +33,10 @@ namespace SSCafe.MenuManagement.Application.Services
         public MenuDto GetMenuById(int menuId)
         {
             var menu = _menu.GetMenuById(menuId);
+
             if (menu == null)
-            {
                 return null;
-            }
+
             return new MenuDto
             {
                 Id = menu.Id,
@@ -44,43 +47,78 @@ namespace SSCafe.MenuManagement.Application.Services
             };
         }
 
-        public void AddMenu(MenuDto menuDto)
+        public async Task AddMenu(MenuDto dto)
         {
+            string imagePath = null;
+
+            if (dto.Image != null && dto.Image.Length > 0)
+            {
+                imagePath = await _fileStorageService.UploadFileAsync(
+                    dto.Image, "menu");
+            }
+
             var menu = new Menu
             {
-                MenuTitle = menuDto.MenuTitle,
-                Description = menuDto.Description,
-                Price = menuDto.Price,
-                ImagePath = menuDto.ImagePath
+                MenuTitle = dto.MenuTitle,
+                Description = dto.Description,
+                Price = dto.Price,
+                ImagePath = imagePath
             };
+
             _menu.AddMenu(menu);
         }
 
-        public void UpdateMenu(int id, MenuDto menuDto)
+        public async Task UpdateMenu(int id, MenuDto dto)
         {
             var menu = _menu.GetMenuById(id);
 
             if (menu == null)
-            {
                 throw new Exception("Menu not found");
+
+            menu.MenuTitle = dto.MenuTitle;
+            menu.Description = dto.Description;
+            menu.Price = dto.Price;
+
+            if (dto.Image != null && dto.Image.Length > 0)
+            {
+                string oldImagePath = menu.ImagePath;
+
+                string newImagePath =
+                    await _fileStorageService.UploadFileAsync(
+                        dto.Image, "menu");
+
+                menu.ImagePath = newImagePath;
+
+                // Update database before deleting old image.
+                _menu.UpdateMenu(menu);
+
+                if (!string.IsNullOrWhiteSpace(oldImagePath))
+                {
+                    await _fileStorageService.DeleteFileAsync(
+                        oldImagePath);
+                }
+
+                return;
             }
 
-            menu.MenuTitle = menuDto.MenuTitle;
-            menu.Description = menuDto.Description;
-            menu.Price = menuDto.Price;
-            menu.ImagePath = menuDto.ImagePath;
-
+            // Preserve existing image if no new image is selected.
             _menu.UpdateMenu(menu);
         }
 
-        public void DeleteMenu(int menuId)
+        public async Task DeleteMenu(int menuId)
         {
             var menu = _menu.GetMenuById(menuId);
+
             if (menu == null)
-            {
                 throw new Exception("Menu not found");
-            }
+
             _menu.DeleteMenu(menuId);
+
+            if (!string.IsNullOrWhiteSpace(menu.ImagePath))
+            {
+                await _fileStorageService.DeleteFileAsync(
+                    menu.ImagePath);
+            }
         }
     }
 }
