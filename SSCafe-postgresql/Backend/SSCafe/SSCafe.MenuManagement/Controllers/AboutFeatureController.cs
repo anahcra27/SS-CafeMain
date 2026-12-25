@@ -22,128 +22,126 @@ namespace SSCafe.MenuManagement.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetAllAboutFeatures()
+        public async Task<IActionResult> GetAllAboutFeatures()
         {
-            return Ok(_aboutFeatureService.GetAllAboutFeatures());
+            var features =
+                await _aboutFeatureService.GetAllAboutFeaturesAsync();
+
+            return Ok(features);
         }
 
         [HttpGet("{id}")]
-        public IActionResult GetAboutFeatureById(int id)
+        public async Task<IActionResult> GetAboutFeatureById(int id)
         {
-            var aboutFeature =
-                _aboutFeatureService.GetAboutFeatureById(id);
+            var feature =
+                await _aboutFeatureService.GetAboutFeatureByIdAsync(id);
 
-            if (aboutFeature == null)
-                return NotFound(new
-                {
-                    message = "About Feature not found."
-                });
+            if (feature == null)
+                return NotFound(new { message = "About Feature not found." });
 
-            return Ok(aboutFeature);
+            return Ok(feature);
         }
 
         [HttpPost]
         public async Task<IActionResult> AddAboutFeature(
-            [FromForm] AboutFeatureDto aboutFeatureDto)
+            [FromForm] AboutFeatureDto dto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            if (aboutFeatureDto.Image == null ||
-                aboutFeatureDto.Image.Length == 0)
+            if (dto.Image == null || dto.Image.Length == 0)
                 return BadRequest("Please select an image.");
 
-            aboutFeatureDto.ImagePath =
-                await _fileStorageService.UploadFileAsync(
-                    aboutFeatureDto.Image,
-                    "about-features"
-                );
+            string imagePath = await _fileStorageService.UploadFileAsync(
+                dto.Image, "about-features");
 
-            _aboutFeatureService.AddAboutFeature(aboutFeatureDto);
+            dto.ImagePath = imagePath;
 
-            return Ok(new
+            try
             {
-                message = "About Feature added successfully.",
-                imagePath = aboutFeatureDto.ImagePath
-            });
+                await _aboutFeatureService.AddAboutFeatureAsync(dto);
+
+                return Ok(new
+                {
+                    message = "About Feature added successfully.",
+                    imagePath
+                });
+            }
+            catch
+            {
+                await _fileStorageService.DeleteFileAsync(imagePath);
+                throw;
+            }
         }
 
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateAboutFeature(
             int id,
-            [FromForm] AboutFeatureDto aboutFeatureDto)
+            [FromForm] AboutFeatureDto dto)
         {
-            var existingAboutFeature =
-                _aboutFeatureService.GetAboutFeatureById(id);
+            var existing =
+                await _aboutFeatureService.GetAboutFeatureByIdAsync(id);
 
-            if (existingAboutFeature == null)
-                return NotFound(new
-                {
-                    message = "About Feature not found."
-                });
+            if (existing == null)
+                return NotFound(new { message = "About Feature not found." });
 
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            if (aboutFeatureDto.Image != null &&
-                aboutFeatureDto.Image.Length > 0)
-            {
-                aboutFeatureDto.ImagePath =
-                    await _fileStorageService.UploadFileAsync(
-                        aboutFeatureDto.Image,
-                        "about-features"
-                    );
+            string? newImagePath = null;
 
-                if (!string.IsNullOrEmpty(existingAboutFeature.ImagePath))
-                {
-                    await _fileStorageService.DeleteFileAsync(
-                        existingAboutFeature.ImagePath
-                    );
-                }
+            if (dto.Image != null && dto.Image.Length > 0)
+            {
+                newImagePath = await _fileStorageService.UploadFileAsync(
+                    dto.Image, "about-features");
+
+                dto.ImagePath = newImagePath;
             }
             else
             {
-                aboutFeatureDto.ImagePath =
-                    existingAboutFeature.ImagePath;
+                dto.ImagePath = existing.ImagePath;
             }
 
-            _aboutFeatureService.UpdateAboutFeature(
-                id,
-                aboutFeatureDto
-            );
-
-            return Ok(new
+            try
             {
-                message = "About Feature updated successfully.",
-                imagePath = aboutFeatureDto.ImagePath
-            });
+                await _aboutFeatureService.UpdateAboutFeatureAsync(id, dto);
+
+                if (!string.IsNullOrWhiteSpace(newImagePath) &&
+                    !string.IsNullOrWhiteSpace(existing.ImagePath))
+                {
+                    await _fileStorageService.DeleteFileAsync(existing.ImagePath);
+                }
+
+                return Ok(new
+                {
+                    message = "About Feature updated successfully.",
+                    imagePath = dto.ImagePath
+                });
+            }
+            catch
+            {
+                if (!string.IsNullOrWhiteSpace(newImagePath))
+                    await _fileStorageService.DeleteFileAsync(newImagePath);
+
+                throw;
+            }
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteAboutFeature(int id)
         {
-            var existingAboutFeature =
-                _aboutFeatureService.GetAboutFeatureById(id);
+            var existing =
+                await _aboutFeatureService.GetAboutFeatureByIdAsync(id);
 
-            if (existingAboutFeature == null)
-                return NotFound(new
-                {
-                    message = "About Feature not found."
-                });
+            if (existing == null)
+                return NotFound(new { message = "About Feature not found." });
 
-            if (!string.IsNullOrEmpty(existingAboutFeature.ImagePath))
-            {
-                await _fileStorageService.DeleteFileAsync(
-                    existingAboutFeature.ImagePath
-                );
-            }
+            await _aboutFeatureService.DeleteAboutFeatureAsync(id);
 
-            _aboutFeatureService.DeleteAboutFeature(id);
+            if (!string.IsNullOrWhiteSpace(existing.ImagePath))
+                await _fileStorageService.DeleteFileAsync(existing.ImagePath);
 
-            return Ok(new
-            {
-                message = "About Feature deleted successfully."
-            });
+            return Ok(new { message = "About Feature deleted successfully." });
         }
     }
 }

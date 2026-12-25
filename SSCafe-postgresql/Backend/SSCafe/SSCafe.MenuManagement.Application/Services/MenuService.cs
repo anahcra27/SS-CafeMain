@@ -18,9 +18,11 @@ namespace SSCafe.MenuManagement.Application.Services
             _fileStorageService = fileStorageService;
         }
 
-        public IEnumerable<MenuDto> GetAllMenus()
+        public async Task<List<MenuDto>> GetAllMenusAsync()
         {
-            return _menu.GetAllMenus().Select(menu => new MenuDto
+            var menus = await _menu.GetAllMenusAsync();
+
+            return menus.Select(menu => new MenuDto
             {
                 Id = menu.Id,
                 MenuTitle = menu.MenuTitle,
@@ -30,9 +32,9 @@ namespace SSCafe.MenuManagement.Application.Services
             }).ToList();
         }
 
-        public MenuDto GetMenuById(int menuId)
+        public async Task<MenuDto?> GetMenuByIdAsync(int menuId)
         {
-            var menu = _menu.GetMenuById(menuId);
+            var menu = await _menu.GetMenuByIdAsync(menuId);
 
             if (menu == null)
                 return null;
@@ -47,7 +49,7 @@ namespace SSCafe.MenuManagement.Application.Services
             };
         }
 
-        public async Task AddMenu(MenuDto dto)
+        public async Task AddMenuAsync(MenuDto dto)
         {
             string imagePath = null;
 
@@ -65,15 +67,15 @@ namespace SSCafe.MenuManagement.Application.Services
                 ImagePath = imagePath
             };
 
-            _menu.AddMenu(menu);
+            await _menu.AddMenuAsync(menu);
         }
 
-        public async Task UpdateMenu(int id, MenuDto dto)
+        public async Task UpdateMenuAsync(int id, MenuDto dto)
         {
-            var menu = _menu.GetMenuById(id);
+            var menu = await _menu.GetMenuByIdAsync(id);
 
             if (menu == null)
-                throw new Exception("Menu not found");
+                throw new KeyNotFoundException("Menu not found");
 
             menu.MenuTitle = dto.MenuTitle;
             menu.Description = dto.Description;
@@ -89,8 +91,7 @@ namespace SSCafe.MenuManagement.Application.Services
 
                 menu.ImagePath = newImagePath;
 
-                // Update database before deleting old image.
-                _menu.UpdateMenu(menu);
+                await _menu.UpdateMenuAsync(menu);
 
                 if (!string.IsNullOrWhiteSpace(oldImagePath))
                 {
@@ -101,18 +102,17 @@ namespace SSCafe.MenuManagement.Application.Services
                 return;
             }
 
-            // Preserve existing image if no new image is selected.
-            _menu.UpdateMenu(menu);
+            await _menu.UpdateMenuAsync(menu);
         }
 
-        public async Task DeleteMenu(int menuId)
+        public async Task DeleteMenuAsync(int menuId)
         {
-            var menu = _menu.GetMenuById(menuId);
+            var menu = await _menu.GetMenuByIdAsync(menuId);
 
             if (menu == null)
-                throw new Exception("Menu not found");
+                throw new KeyNotFoundException("Menu not found");
 
-            _menu.DeleteMenu(menuId);
+            await _menu.DeleteMenuAsync(menuId);
 
             if (!string.IsNullOrWhiteSpace(menu.ImagePath))
             {

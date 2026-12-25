@@ -1,4 +1,5 @@
-﻿using Amazon.DynamoDBv2;
+﻿
+using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.Model;
 
 namespace SSCafe.MenuManagement.Infrastructure.DynamoDB
@@ -16,7 +17,7 @@ namespace SSCafe.MenuManagement.Infrastructure.DynamoDB
         {
             var request = new UpdateItemRequest
             {
-                TableName = "SSCafe-Counters",
+                TableName = "ArchanaSSCafe-Counters",
 
                 Key = new Dictionary<string, AttributeValue>
                 {

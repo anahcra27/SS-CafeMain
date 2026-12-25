@@ -1,16 +1,18 @@
-﻿using SSCafe.MenuManagement.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿
+using SSCafe.MenuManagement.Domain.Entities;
 
 namespace SSCafe.MenuManagement.Application.Interfaces
 {
     public interface IMenu
     {
-        IEnumerable<Menu> GetAllMenus();
-        Menu GetMenuById(int menuId);
-        void AddMenu(Menu menu);
-        void UpdateMenu(Menu menu);
-        void DeleteMenu(int menuId);
+        Task<List<Menu>> GetAllMenusAsync();
+
+        Task<Menu?> GetMenuByIdAsync(int menuId);
+
+        Task AddMenuAsync(Menu menu);
+
+        Task UpdateMenuAsync(Menu menu);
+
+        Task DeleteMenuAsync(int menuId);
     }
 }

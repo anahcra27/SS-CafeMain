@@ -18,9 +18,11 @@ namespace SSCafe.MenuManagement.Application.Services
             _fileStorageService = fileStorageService;
         }
 
-        public IEnumerable<ReviewDto> GetAllReviews()
+        public async Task<List<ReviewDto>> GetAllReviewsAsync()
         {
-            return _review.GetAllReviews().Select(review => new ReviewDto
+            var reviews = await _review.GetAllReviewsAsync();
+
+            return reviews.Select(review => new ReviewDto
             {
                 Id = review.Id,
                 UserName = review.UserName,
@@ -30,9 +32,9 @@ namespace SSCafe.MenuManagement.Application.Services
             }).ToList();
         }
 
-        public ReviewDto GetReviewById(int reviewId)
+        public async Task<ReviewDto?> GetReviewByIdAsync(int reviewId)
         {
-            var review = _review.GetReviewById(reviewId);
+            var review = await _review.GetReviewByIdAsync(reviewId);
 
             if (review == null)
                 return null;
@@ -47,7 +49,7 @@ namespace SSCafe.MenuManagement.Application.Services
             };
         }
 
-        public async Task AddReview(ReviewDto dto)
+        public async Task AddReviewAsync(ReviewDto dto)
         {
             string imagePath = null;
 
@@ -65,15 +67,15 @@ namespace SSCafe.MenuManagement.Application.Services
                 Rating = dto.Rating
             };
 
-            _review.AddReview(review);
+            await _review.AddReviewAsync(review);
         }
 
-        public async Task UpdateReview(int id, ReviewDto dto)
+        public async Task UpdateReviewAsync(int id, ReviewDto dto)
         {
-            var review = _review.GetReviewById(id);
+            var review = await _review.GetReviewByIdAsync(id);
 
             if (review == null)
-                throw new Exception("Review not found");
+                throw new KeyNotFoundException("Review not found");
 
             review.UserName = dto.UserName;
             review.Comment = dto.Comment;
@@ -89,8 +91,7 @@ namespace SSCafe.MenuManagement.Application.Services
 
                 review.UserImagePath = newImagePath;
 
-                // Save database change before deleting old image.
-                _review.UpdateReview(review);
+                await _review.UpdateReviewAsync(review);
 
                 if (!string.IsNullOrWhiteSpace(oldImagePath))
                 {
@@ -100,19 +101,17 @@ namespace SSCafe.MenuManagement.Application.Services
                 return;
             }
 
-            // No new image: preserve the existing image.
-            _review.UpdateReview(review);
+            await _review.UpdateReviewAsync(review);
         }
 
-        public async Task DeleteReview(int reviewId)
+        public async Task DeleteReviewAsync(int reviewId)
         {
-            var review = _review.GetReviewById(reviewId);
+            var review = await _review.GetReviewByIdAsync(reviewId);
 
             if (review == null)
-                throw new Exception("Review not found");
+                throw new KeyNotFoundException("Review not found");
 
-            // Delete database record first.
-            _review.DeleteReview(reviewId);
+            await _review.DeleteReviewAsync(reviewId);
 
             if (!string.IsNullOrWhiteSpace(review.UserImagePath))
             {

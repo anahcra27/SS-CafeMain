@@ -5,8 +5,8 @@ using SSCafe.MenuManagement.Application.Services;
 
 namespace SSCafe.MenuManagement.Controllers
 {
-    [Route("api/[controller]")]
     [ApiController]
+    [Route("api/[controller]")]
     public class ReviewController : ControllerBase
     {
         private readonly ReviewService _reviewService;
@@ -16,18 +16,17 @@ namespace SSCafe.MenuManagement.Controllers
             _reviewService = reviewService;
         }
 
-        // GET: api/Review
         [HttpGet]
-        public IActionResult GetAllReviews()
+        public async Task<IActionResult> GetAllReviews()
         {
-            return Ok(_reviewService.GetAllReviews());
+            var reviews = await _reviewService.GetAllReviewsAsync();
+            return Ok(reviews);
         }
 
-        // GET: api/Review/1
         [HttpGet("{id}")]
-        public IActionResult GetReviewById(int id)
+        public async Task<IActionResult> GetReviewById(int id)
         {
-            var review = _reviewService.GetReviewById(id);
+            var review = await _reviewService.GetReviewByIdAsync(id);
 
             if (review == null)
                 return NotFound(new { message = "Review not found." });
@@ -35,19 +34,15 @@ namespace SSCafe.MenuManagement.Controllers
             return Ok(review);
         }
 
-        // POST: api/Review
         [HttpPost]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> AddReview(
             [FromForm] ReviewDto reviewDto)
         {
-            if (reviewDto == null)
-                return BadRequest("Review details are required.");
-
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            await _reviewService.AddReview(reviewDto);
+            await _reviewService.AddReviewAsync(reviewDto);
 
             return Ok(new
             {
@@ -55,19 +50,18 @@ namespace SSCafe.MenuManagement.Controllers
             });
         }
 
-        // PUT: api/Review/1
         [HttpPut("{id}")]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> UpdateReview(
             int id,
             [FromForm] ReviewDto reviewDto)
         {
-            var existingReview = _reviewService.GetReviewById(id);
+            var existingReview = await _reviewService.GetReviewByIdAsync(id);
 
             if (existingReview == null)
                 return NotFound(new { message = "Review not found." });
 
-            await _reviewService.UpdateReview(id, reviewDto);
+            await _reviewService.UpdateReviewAsync(id, reviewDto);
 
             return Ok(new
             {
@@ -75,23 +69,20 @@ namespace SSCafe.MenuManagement.Controllers
             });
         }
 
-        // DELETE: api/Review/1
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteReview(int id)
         {
-            try
-            {
-                await _reviewService.DeleteReview(id);
+            var existingReview = await _reviewService.GetReviewByIdAsync(id);
 
-                return Ok(new
-                {
-                    message = "Review deleted successfully."
-                });
-            }
-            catch (Exception ex)
+            if (existingReview == null)
+                return NotFound(new { message = "Review not found." });
+
+            await _reviewService.DeleteReviewAsync(id);
+
+            return Ok(new
             {
-                return NotFound(new { message = ex.Message });
-            }
+                message = "Review deleted successfully."
+            });
         }
     }
 }

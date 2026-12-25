@@ -18,24 +18,26 @@ namespace SSCafe.MenuManagement.Application.Services
             _fileStorageService = fileStorageService;
         }
 
-        public IEnumerable<HeroBannerDto> GetAllHeroBanners()
+        public async Task<List<HeroBannerDto>> GetAllHeroBannersAsync()
         {
-            return _heroBanner.GetAllHeroBanners().Select(heroBanner =>
-                new HeroBannerDto
-                {
-                    Id = heroBanner.Id,
-                    Title = heroBanner.Title,
-                    Description = heroBanner.Description,
-                    BgImagePath = heroBanner.BgImagePath,
-                    ImagePath1 = heroBanner.ImagePath1,
-                    ImagePath2 = heroBanner.ImagePath2,
-                    ImagePath3 = heroBanner.ImagePath3
-                }).ToList();
+            var banners = await _heroBanner.GetAllHeroBannersAsync();
+
+            return banners.Select(heroBanner => new HeroBannerDto
+            {
+                Id = heroBanner.Id,
+                Title = heroBanner.Title,
+                Description = heroBanner.Description,
+                BgImagePath = heroBanner.BgImagePath,
+                ImagePath1 = heroBanner.ImagePath1,
+                ImagePath2 = heroBanner.ImagePath2,
+                ImagePath3 = heroBanner.ImagePath3
+            }).ToList();
         }
 
-        public HeroBannerDto GetHeroBannerById(int heroBannerId)
+        public async Task<HeroBannerDto?> GetHeroBannerByIdAsync(int heroBannerId)
         {
-            var heroBanner = _heroBanner.GetHeroBannerById(heroBannerId);
+            var heroBanner =
+                await _heroBanner.GetHeroBannerByIdAsync(heroBannerId);
 
             if (heroBanner == null)
                 return null;
@@ -52,28 +54,28 @@ namespace SSCafe.MenuManagement.Application.Services
             };
         }
 
-        public async Task AddHeroBanner(HeroBannerDto dto)
+        public async Task AddHeroBannerAsync(HeroBannerDto dto)
         {
             var heroBanner = new HeroBanner
             {
                 Title = dto.Title,
                 Description = dto.Description,
-
                 BgImagePath = await UploadIfProvided(dto.BgImage),
                 ImagePath1 = await UploadIfProvided(dto.Image1),
                 ImagePath2 = await UploadIfProvided(dto.Image2),
                 ImagePath3 = await UploadIfProvided(dto.Image3)
             };
 
-            _heroBanner.AddHeroBanner(heroBanner);
+            await _heroBanner.AddHeroBannerAsync(heroBanner);
         }
 
-        public async Task UpdateHeroBanner(int id, HeroBannerDto dto)
+        public async Task UpdateHeroBannerAsync(int id, HeroBannerDto dto)
         {
-            var heroBanner = _heroBanner.GetHeroBannerById(id);
+            var heroBanner =
+                await _heroBanner.GetHeroBannerByIdAsync(id);
 
             if (heroBanner == null)
-                throw new Exception("Hero Banner not found");
+                throw new KeyNotFoundException("Hero Banner not found");
 
             heroBanner.Title = dto.Title;
             heroBanner.Description = dto.Description;
@@ -90,22 +92,23 @@ namespace SSCafe.MenuManagement.Application.Services
             heroBanner.ImagePath3 = await ReplaceImage(
                 dto.Image3, heroBanner.ImagePath3);
 
-            _heroBanner.UpdateHeroBanner(heroBanner);
+            await _heroBanner.UpdateHeroBannerAsync(heroBanner);
         }
 
-        public async Task DeleteHeroBanner(int id)
+        public async Task DeleteHeroBannerAsync(int id)
         {
-            var heroBanner = _heroBanner.GetHeroBannerById(id);
+            var heroBanner =
+                await _heroBanner.GetHeroBannerByIdAsync(id);
 
             if (heroBanner == null)
-                throw new Exception("Hero Banner not found");
+                throw new KeyNotFoundException("Hero Banner not found");
+
+            await _heroBanner.DeleteHeroBannerAsync(id);
 
             await DeleteIfProvided(heroBanner.BgImagePath);
             await DeleteIfProvided(heroBanner.ImagePath1);
             await DeleteIfProvided(heroBanner.ImagePath2);
             await DeleteIfProvided(heroBanner.ImagePath3);
-
-            _heroBanner.DeleteHeroBanner(id);
         }
 
         private async Task<string> UploadIfProvided(

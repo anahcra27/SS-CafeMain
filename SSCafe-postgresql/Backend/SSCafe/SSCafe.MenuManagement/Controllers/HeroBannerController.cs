@@ -16,39 +16,33 @@ namespace SSCafe.MenuManagement.Controllers
             _heroBannerService = heroBannerService;
         }
 
-        // GET: api/HeroBanner
         [HttpGet]
-        public IActionResult GetAllHeroBanners()
+        public async Task<IActionResult> GetAllHeroBanners()
         {
-            var heroBanners = _heroBannerService.GetAllHeroBanners();
-            return Ok(heroBanners);
+            var banners = await _heroBannerService.GetAllHeroBannersAsync();
+            return Ok(banners);
         }
 
-        // GET: api/HeroBanner/1
         [HttpGet("{id}")]
-        public IActionResult GetHeroBannerById(int id)
+        public async Task<IActionResult> GetHeroBannerById(int id)
         {
-            var heroBanner = _heroBannerService.GetHeroBannerById(id);
+            var banner = await _heroBannerService.GetHeroBannerByIdAsync(id);
 
-            if (heroBanner == null)
+            if (banner == null)
                 return NotFound(new { message = "Hero Banner not found." });
 
-            return Ok(heroBanner);
+            return Ok(banner);
         }
 
-        // POST: api/HeroBanner
         [HttpPost]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> AddHeroBanner(
             [FromForm] HeroBannerDto heroBannerDto)
         {
-            if (heroBannerDto == null)
-                return BadRequest("Hero Banner details are required.");
-
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            await _heroBannerService.AddHeroBanner(heroBannerDto);
+            await _heroBannerService.AddHeroBannerAsync(heroBannerDto);
 
             return Ok(new
             {
@@ -56,20 +50,19 @@ namespace SSCafe.MenuManagement.Controllers
             });
         }
 
-        // PUT: api/HeroBanner/1
         [HttpPut("{id}")]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> UpdateHeroBanner(
             int id,
             [FromForm] HeroBannerDto heroBannerDto)
         {
-            var existingHeroBanner =
-                _heroBannerService.GetHeroBannerById(id);
+            var existingBanner =
+                await _heroBannerService.GetHeroBannerByIdAsync(id);
 
-            if (existingHeroBanner == null)
+            if (existingBanner == null)
                 return NotFound(new { message = "Hero Banner not found." });
 
-            await _heroBannerService.UpdateHeroBanner(id, heroBannerDto);
+            await _heroBannerService.UpdateHeroBannerAsync(id, heroBannerDto);
 
             return Ok(new
             {
@@ -77,17 +70,16 @@ namespace SSCafe.MenuManagement.Controllers
             });
         }
 
-        // DELETE: api/HeroBanner/1
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteHeroBanner(int id)
         {
-            var existingHeroBanner =
-                _heroBannerService.GetHeroBannerById(id);
+            var existingBanner =
+                await _heroBannerService.GetHeroBannerByIdAsync(id);
 
-            if (existingHeroBanner == null)
+            if (existingBanner == null)
                 return NotFound(new { message = "Hero Banner not found." });
 
-            await _heroBannerService.DeleteHeroBanner(id);
+            await _heroBannerService.DeleteHeroBannerAsync(id);
 
             return Ok(new
             {

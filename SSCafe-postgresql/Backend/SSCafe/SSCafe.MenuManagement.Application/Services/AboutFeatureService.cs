@@ -14,23 +14,24 @@ namespace SSCafe.MenuManagement.Application.Services
             _aboutFeature = aboutFeature;
         }
 
-        public IEnumerable<AboutFeatureDto> GetAllAboutFeatures()
+        public async Task<List<AboutFeatureDto>> GetAllAboutFeaturesAsync()
         {
-            return _aboutFeature.GetAllAboutFeatures()
-                .Select(aboutFeature => new AboutFeatureDto
-                {
-                    Id = aboutFeature.Id,
-                    AboutId = aboutFeature.AboutId,
-                    ImagePath = aboutFeature.ImagePath,
-                    Title = aboutFeature.Title,
-                    Description = aboutFeature.Description
-                }).ToList();
+            var features = await _aboutFeature.GetAllAboutFeaturesAsync();
+
+            return features.Select(aboutFeature => new AboutFeatureDto
+            {
+                Id = aboutFeature.Id,
+                AboutId = aboutFeature.AboutId,
+                ImagePath = aboutFeature.ImagePath,
+                Title = aboutFeature.Title,
+                Description = aboutFeature.Description
+            }).ToList();
         }
 
-        public AboutFeatureDto GetAboutFeatureById(int aboutFeatureId)
+        public async Task<AboutFeatureDto?> GetAboutFeatureByIdAsync(int aboutFeatureId)
         {
             var aboutFeature =
-                _aboutFeature.GetAboutFeatureById(aboutFeatureId);
+                await _aboutFeature.GetAboutFeatureByIdAsync(aboutFeatureId);
 
             if (aboutFeature == null)
                 return null;
@@ -45,7 +46,7 @@ namespace SSCafe.MenuManagement.Application.Services
             };
         }
 
-        public void AddAboutFeature(AboutFeatureDto aboutFeatureDto)
+        public async Task AddAboutFeatureAsync(AboutFeatureDto aboutFeatureDto)
         {
             var aboutFeature = new AboutFeature
             {
@@ -55,15 +56,15 @@ namespace SSCafe.MenuManagement.Application.Services
                 Description = aboutFeatureDto.Description
             };
 
-            _aboutFeature.AddAboutFeature(aboutFeature);
+            await _aboutFeature.AddAboutFeatureAsync(aboutFeature);
         }
 
-        public void UpdateAboutFeature(int id, AboutFeatureDto aboutFeatureDto)
+        public async Task UpdateAboutFeatureAsync(int id, AboutFeatureDto aboutFeatureDto)
         {
-            var aboutFeature = _aboutFeature.GetAboutFeatureById(id);
+            var aboutFeature = await _aboutFeature.GetAboutFeatureByIdAsync(id);
 
             if (aboutFeature == null)
-                throw new Exception("About Feature not found");
+                throw new KeyNotFoundException("About Feature not found");
 
             aboutFeature.AboutId = aboutFeatureDto.AboutId;
             aboutFeature.Title = aboutFeatureDto.Title;
@@ -74,17 +75,17 @@ namespace SSCafe.MenuManagement.Application.Services
                 aboutFeature.ImagePath = aboutFeatureDto.ImagePath;
             }
 
-            _aboutFeature.UpdateAboutFeature(aboutFeature);
+            await _aboutFeature.UpdateAboutFeatureAsync(aboutFeature);
         }
 
-        public void DeleteAboutFeature(int id)
+        public async Task DeleteAboutFeatureAsync(int id)
         {
-            var aboutFeature = _aboutFeature.GetAboutFeatureById(id);
+            var aboutFeature = await _aboutFeature.GetAboutFeatureByIdAsync(id);
 
             if (aboutFeature == null)
-                throw new Exception("About Feature not found");
+                throw new KeyNotFoundException("About Feature not found");
 
-            _aboutFeature.DeleteAboutFeature(id);
+            await _aboutFeature.DeleteAboutFeatureAsync(id);
         }
     }
 }

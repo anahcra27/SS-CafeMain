@@ -1,13 +1,18 @@
-﻿using SSCafe.MenuManagement.Domain.Entities;
+﻿
+using SSCafe.MenuManagement.Domain.Entities;
 
 namespace SSCafe.MenuManagement.Application.Interfaces
 {
     public interface IBookATable
     {
-        //IEnumerable<BookATable> GetAllBookings();
-        //BookATable GetBookingById(int bookingId);
-        void AddBooking(BookATable booking);
-        //void UpdateBooking(BookATable booking);
-        //void DeleteBooking(int bookingId);
+        Task<List<BookATable>> GetAllBookingsAsync();
+
+        Task<BookATable?> GetBookingByIdAsync(int bookingId);
+
+        Task AddBookingAsync(BookATable booking);
+
+        Task UpdateBookingAsync(BookATable booking);
+
+        Task DeleteBookingAsync(int bookingId);
     }
 }

@@ -10,19 +10,24 @@ namespace SSCafe.MenuManagement.Controllers
     public class BookATableController : ControllerBase
     {
         private readonly BookATableService _bookATableService;
+
         public BookATableController(BookATableService bookATableService)
         {
             _bookATableService = bookATableService;
         }
-        // POST: api/BookATable
+
         [HttpPost]
-        public IActionResult AddBooking([FromBody] BookATableDto bookingDto)
+        public async Task<IActionResult> AddBooking(
+            [FromBody] BookATableDto bookingDto)
         {
             if (bookingDto == null)
                 return BadRequest("Booking details are required.");
+
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
-            _bookATableService.AddBooking(bookingDto);
+
+            await _bookATableService.AddBookingAsync(bookingDto);
+
             return Ok(new
             {
                 message = "Booking added successfully."
