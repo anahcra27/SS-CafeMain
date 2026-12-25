@@ -1,33 +1,26 @@
+
 using Amazon;
 using Amazon.Runtime;
 using Amazon.S3;
 using Amazon.DynamoDBv2;
-using Amazon.DynamoDBv2.DataModel;
-
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-
 using Serilog;
-
 using SSCafe.MenuManagement.Application.Interfaces;
 using SSCafe.MenuManagement.Application.Services;
 using SSCafe.MenuManagement.Infrastructure.Data;
 using SSCafe.MenuManagement.Infrastructure.Repositories;
 using SSCafe.MenuManagement.Infrastructure.Services;
-using SSCafe.MenuManagement.Middleware;
-
+using SSCafe.MenuManagement.Infrastructure.DynamoDB;
 using System.Text;
-
-// ================= BOOTSTRAP LOGGER =================
+using SSCafe.MenuManagement.Middleware;
 
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
     .CreateBootstrapLogger();
 
 var builder = WebApplication.CreateBuilder(args);
-
-// ================= AWS CONFIGURATION =================
 
 var awsAccessKey = builder.Configuration["AWS:AccessKey"];
 var awsSecretKey = builder.Configuration["AWS:SecretKey"];
@@ -45,91 +38,63 @@ var credentials = new BasicAWSCredentials(
 
 var region = RegionEndpoint.APSoutheast2;
 
-// ================= AWS S3 =================
-
+// S3 Configuration
 builder.Services.AddSingleton<IAmazonS3>(
     new AmazonS3Client(credentials, region)
 );
 
 builder.Services.AddScoped<IFileStorageService, S3StorageService>();
 
-// ================= AWS DYNAMODB =================
-
+// DynamoDB Configuration
 builder.Services.AddSingleton<IAmazonDynamoDB>(
     new AmazonDynamoDBClient(credentials, region)
 );
 
-builder.Services.AddSingleton<IDynamoDBContext>(services =>
-{
-    var client = services.GetRequiredService<IAmazonDynamoDB>();
-
-    return new DynamoDBContext(client);
-});
-
-// ================= CONTROLLERS =================
+builder.Services.AddScoped<DynamoDBContext>();
+builder.Services.AddScoped<DynamoDBIdGenerator>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// ================= POSTGRESQL =================
-
-builder.Services.AddDbContext<AppDbContext>(options =>
-{
-    options.UseNpgsql(
+// PostgreSQL - temporarily retained during migration
+builder.Services.AddDbContext<AppDbContext>(
+    options => options.UseNpgsql(
         builder.Configuration.GetConnectionString("SqlCon")
-    );
-});
+    )
+);
 
-// ================= MENU =================
-
+// Existing repositories - temporarily retained
 builder.Services.AddScoped<IMenu, MenuRepository>();
 builder.Services.AddScoped<MenuService>();
-
-// ================= REVIEW =================
 
 builder.Services.AddScoped<IReview, ReviewRepository>();
 builder.Services.AddScoped<ReviewService>();
 
-// ================= HERO BANNER =================
-
 builder.Services.AddScoped<IHeroBanner, HeroBannerRepository>();
 builder.Services.AddScoped<HeroBannerService>();
 
-// ================= ABOUT =================
-
-// Keep PostgreSQL repository until DynamoDB repository is ready.
 builder.Services.AddScoped<IAbout, AboutRepository>();
 builder.Services.AddScoped<AboutService>();
-
-// ================= ABOUT FEATURE =================
 
 builder.Services.AddScoped<IAboutFeature, AboutFeatureRepository>();
 builder.Services.AddScoped<AboutFeatureService>();
 
-// ================= BOOK A TABLE =================
-
 builder.Services.AddScoped<IBookATable, BookATableRepository>();
 builder.Services.AddScoped<BookATableService>();
 
-// ================= SERILOG =================
-
-builder.Services.AddSerilog((services, configuration) =>
-    configuration
-        .ReadFrom.Configuration(builder.Configuration)
-        .ReadFrom.Services(services)
-        .Enrich.FromLogContext()
+// Serilog
+builder.Services.AddSerilog((services, configuration) => configuration
+    .ReadFrom.Configuration(builder.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext()
 );
 
-// ================= JWT AUTHENTICATION =================
-
+// JWT - unchanged
 builder.Services.AddAuthentication(options =>
 {
-    options.DefaultAuthenticateScheme =
-        JwtBearerDefaults.AuthenticationScheme;
-
-    options.DefaultChallengeScheme =
-        JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
 })
 .AddJwtBearer(options =>
 {
@@ -138,7 +103,6 @@ builder.Services.AddAuthentication(options =>
         ValidateIssuer = false,
         ValidateAudience = false,
         ValidateIssuerSigningKey = true,
-
         IssuerSigningKey = new SymmetricSecurityKey(
             Encoding.ASCII.GetBytes(
                 "sdgfchvjbhvjgfytrdesdxfgcvhjbgyutrdxfcgv bhjgyudtrfcghvbhj"
@@ -146,10 +110,6 @@ builder.Services.AddAuthentication(options =>
         )
     };
 });
-
-builder.Services.AddAuthorization();
-
-// ================= CORS =================
 
 builder.Services.AddCors(options =>
 {
@@ -161,11 +121,7 @@ builder.Services.AddCors(options =>
     });
 });
 
-// ================= BUILD APPLICATION =================
-
 var app = builder.Build();
-
-// ================= SWAGGER =================
 
 app.UseSwagger();
 
@@ -177,8 +133,6 @@ app.UseSwaggerUI(options =>
     );
 });
 
-// ================= MIDDLEWARE =================
-
 if (app.Environment.IsDevelopment())
 {
     app.UseSerilogRequestLogging();
@@ -186,13 +140,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("AllowAll");
-
 app.UseHttpsRedirection();
-
 app.UseAuthentication();
-
 app.UseAuthorization();
-
 app.MapControllers();
 
 app.Run();

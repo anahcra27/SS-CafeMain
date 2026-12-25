@@ -1,4 +1,5 @@
-﻿using SSCafe.MenuManagement.Application.DTOs;
+﻿
+using SSCafe.MenuManagement.Application.DTOs;
 using SSCafe.MenuManagement.Application.Interfaces;
 using SSCafe.MenuManagement.Domain.Entities;
 
@@ -6,28 +7,35 @@ namespace SSCafe.MenuManagement.Application.Services
 {
     public class AboutService
     {
-        private readonly IAbout _about;
-        public AboutService(IAbout about)
+        private readonly IAbout _aboutRepository;
+
+        public AboutService(IAbout aboutRepository)
         {
-            _about = about;
+            _aboutRepository = aboutRepository;
         }
-        public IEnumerable<AboutDto> GetAllAbouts()
+
+        public async Task<List<AboutDto>> GetAllAboutsAsync()
         {
-            return _about.GetAllAbouts().Select(about => new AboutDto
+            var abouts = await _aboutRepository.GetAllAboutsAsync();
+
+            return abouts.Select(about => new AboutDto
             {
                 Id = about.Id,
-                Description = about.Description,
+                ImagePath = about.ImagePath,
                 Title = about.Title,
-                ImagePath = about.ImagePath
+                Description = about.Description
             }).ToList();
         }
-        public AboutDto GetAboutById(int aboutId)
+
+        public async Task<AboutDto?> GetAboutByIdAsync(int aboutId)
         {
-            var about = _about.GetAboutById(aboutId);
+            var about = await _aboutRepository.GetAboutByIdAsync(aboutId);
+
             if (about == null)
             {
                 return null;
             }
+
             return new AboutDto
             {
                 Id = about.Id,
@@ -36,7 +44,8 @@ namespace SSCafe.MenuManagement.Application.Services
                 Description = about.Description
             };
         }
-        public void AddAbout(AboutDto aboutDto)
+
+        public async Task AddAboutAsync(AboutDto aboutDto)
         {
             var about = new About
             {
@@ -44,28 +53,26 @@ namespace SSCafe.MenuManagement.Application.Services
                 Title = aboutDto.Title,
                 Description = aboutDto.Description
             };
-            _about.AddAbout(about);
+
+            await _aboutRepository.AddAboutAsync(about);
         }
-        public void UpdateAbout(int id, AboutDto aboutDto)
+
+        public async Task UpdateAboutAsync(AboutDto aboutDto)
         {
-            var about = _about.GetAboutById(id);
-            if (about == null)
+            var about = new About
             {
-                throw new Exception("About not found");
-            }
-            about.ImagePath = aboutDto.ImagePath;
-            about.Title = aboutDto.Title;
-            about.Description = aboutDto.Description;
-            _about.UpdateAbout(about);
+                Id = aboutDto.Id,
+                ImagePath = aboutDto.ImagePath,
+                Title = aboutDto.Title,
+                Description = aboutDto.Description
+            };
+
+            await _aboutRepository.UpdateAboutAsync(about);
         }
-        public void DeleteAbout(int aboutId)
+
+        public async Task DeleteAboutAsync(int aboutId)
         {
-            var about = _about.GetAboutById(aboutId);
-            if (about == null)
-            {
-                throw new Exception("About not found");
-            }
-            _about.DeleteAbout(aboutId);
+            await _aboutRepository.DeleteAboutAsync(aboutId);
         }
     }
 }
